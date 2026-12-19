@@ -28,11 +28,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="specials" className="py-5">
+      <section id="specials" className="py-5" tabIndex={-1}>
         <div className="container">
-          <div className="d-flex justify-content-between align-items-center mb-3">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h2 className="section-title mb-0">This Week&apos;s Specials</h2>
-            <button className="btn btn-success">Order Online</button>
+            <Link to="/reserve" className="btn btn-success">Reserve a Table</Link>
           </div>
           <div className="row g-4">
             {[
@@ -44,19 +44,20 @@ export default function HomePage() {
               {
                 title: "Bruschetta",
                 price: "$5.99",
-                img: "/images/bruchetta.svg",
+                img: "/images/bruschetta.jpg",
               },
               {
                 title: "Lemon Dessert",
                 price: "$4.99",
                 img: "/images/lemon dessert.jpg",
               },
-            ].map((item, index) => (
-              <div className="col-md-4" key={index}>
+            ].map((item) => (
+              <div className="col-md-4" key={item.title}>
                 <article className="card special-card h-100">
                   <img
                     src={item.img}
                     className="card-img-top"
+                    loading="lazy"
                     alt={item.title}
                   />
                   <div className="card-body d-flex flex-column">
@@ -64,13 +65,10 @@ export default function HomePage() {
                       <h3 className="card-title mb-0">{item.title}</h3>
                       <span className="price">{item.price}</span>
                     </div>
-                    <p className="card-text flex-grow-1">
+                    <p className="card-text flex-grow-1 mb-0">
                       Delicious and fresh meal prepared daily using the best
                       ingredients.
                     </p>
-                    <button className="btn btn-link p-0 mt-2">
-                      Order Delivery
-                    </button>
                   </div>
                 </article>
               </div>
@@ -79,7 +77,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="py-5" id="about">
+      <section className="py-5" id="about" tabIndex={-1}>
         <div className="container">
           <div className="row align-items-center g-4">
             <div className="col-md-6">
@@ -93,12 +91,13 @@ export default function HomePage() {
                 Choose from cozy indoor seating or our relaxed outdoor patio,
                 perfect for evenings with friends and family.
               </p>
-              <button className="btn btn-outline-success">Learn More</button>
+              <Link to="/reserve" className="btn btn-outline-success">Reserve a Table</Link>
             </div>
             <div className="col-md-6 text-center text-md-end">
               <img
                 src="/images/Mario and Adrian A.jpg"
                 className="img-fluid rounded-4"
+                loading="lazy"
                 alt="Little Lemon owners"
               />
             </div>
@@ -126,12 +125,13 @@ export default function HomePage() {
                 text: "Easy online reservation and very friendly staff.",
                 name: "Rachel",
               },
-            ].map((c, index) => (
-              <div className="col-md-4" key={index}>
+            ].map((c) => (
+              <div className="col-md-4" key={c.name}>
                 <article className="testimonial-card h-100 text-center p-3">
                   <img
                     src={c.img}
                     alt={c.name}
+                    loading="lazy"
                     className="rounded-circle mb-3 testimonial-avatar"
                   />
                   <p className="mb-2">"{c.text}"</p>

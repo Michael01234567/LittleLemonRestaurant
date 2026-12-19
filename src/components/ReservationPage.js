@@ -1,151 +1,190 @@
 import { useNavigate } from "react-router-dom";
 import { Formik, Form, Field, ErrorMessage } from "formik";
-import * as Yup from "yup";
+import {
+  createReservationSchema,
+  getAvailableTimes,
+  getRestaurantClock,
+  occasions,
+} from "../utils/reservations";
+
+const initialValues = {
+  date: "",
+  seating: "",
+  time: "",
+  guests: 2,
+  occasion: "",
+  name: "",
+  email: "",
+};
+
+function ValidationError({ name }) {
+  return (
+    <ErrorMessage name={name}>
+      {(message) => (
+        <div id={`${name}-error`} className="invalid-feedback d-block" role="alert">
+          {message}
+        </div>
+      )}
+    </ErrorMessage>
+  );
+}
 
 export default function ReservationPage() {
   const navigate = useNavigate();
 
-  const times = {
-    indoor: ["17:00", "18:00", "19:00", "20:00"],
-    outdoor: ["18:00", "19:00", "21:00", "22:00"],
-  };
-
-  const schema = Yup.object({
-    date: Yup.string().required("Required"),
-    seating: Yup.string().required("Required"),
-    time: Yup.string().required("Required"),
-    guests: Yup.number()
-      .min(1, "Minimum 1 guest")
-      .max(10, "Maximum 10 guests")
-      .required("Required"),
-    name: Yup.string().required("Required"),
-    email: Yup.string().email("Invalid email").required("Required"),
-    occasion: Yup.string(),
-  });
-
   return (
     <section className="py-5 container reservation-section">
       <h1 className="section-title mb-4">Reserve a Table</h1>
+      <p className="text-secondary">All reservation times are local to Chicago.</p>
 
       <Formik
-        initialValues={{
-          date: "",
-          seating: "",
-          time: "",
-          guests: 2,
-          occasion: "",
-          name: "",
-          email: "",
+        initialValues={initialValues}
+        validationSchema={createReservationSchema()}
+        onSubmit={(values, { setSubmitting }) => {
+          const reservation = {
+            ...values,
+            name: values.name.trim(),
+            email: values.email.trim(),
+            guests: Number(values.guests),
+          };
+          setSubmitting(false);
+          navigate("/confirmation", { state: { reservation } });
         }}
-        validationSchema={schema}
-        onSubmit={(values) =>
-          navigate("/confirmation", { state: { reservation: values } })
-        }
       >
-        {({ values }) => (
-          <Form className="row g-3">
-            <div className="col-12">
-              <label className="form-label">Date *</label>
-              <Field type="date" name="date" className="form-control" />
-              <ErrorMessage
-                name="date"
-                component="div"
-                className="text-danger small"
-              />
-            </div>
+        {({ values, errors, touched, setValues, isSubmitting }) => {
+          const times = getAvailableTimes(values.date, values.seating);
+          const inputProps = (name) => ({
+            id: name,
+            name,
+            "aria-required": name !== "occasion",
+            "aria-invalid": Boolean(touched[name] && errors[name]),
+            "aria-describedby": touched[name] && errors[name] ? `${name}-error` : undefined,
+          });
+          const controlClass = (name, base = "form-control") =>
+            `${base}${touched[name] && errors[name] ? " is-invalid" : ""}`;
 
-            <div className="col-12">
-              <label className="form-label d-block">Seating *</label>
-              <div className="d-flex gap-3">
-                <label>
-                  <Field type="radio" name="seating" value="indoor" /> Indoor
-                </label>
-                <label>
-                  <Field type="radio" name="seating" value="outdoor" /> Outdoor
-                </label>
+          const changeAvailability = (name, value) => {
+            const next = { ...values, [name]: value };
+            if (!getAvailableTimes(next.date, next.seating).includes(next.time)) {
+              next.time = "";
+            }
+            setValues(next);
+          };
+
+          return (
+            <Form className="row g-3" noValidate>
+              <div className="col-12">
+                <label htmlFor="date" className="form-label">Date *</label>
+                <Field
+                  {...inputProps("date")}
+                  type="date"
+                  min={getRestaurantClock().date}
+                  required
+                  className={controlClass("date")}
+                  onChange={(event) => changeAvailability("date", event.target.value)}
+                />
+                <ValidationError name="date" />
               </div>
-              <ErrorMessage
-                name="seating"
-                component="div"
-                className="text-danger small"
-              />
-            </div>
 
-            <div className="col-12">
-              <label className="form-label">Time *</label>
-              <Field as="select" name="time" className="form-select">
-                <option value="">Select time</option>
-                {values.seating &&
-                  times[values.seating].map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
+              <fieldset className="col-12">
+                <legend className="form-label fs-6">Seating *</legend>
+                <div className="d-flex flex-wrap gap-3">
+                  {["indoor", "outdoor"].map((seating) => (
+                    <label className="form-check" key={seating}>
+                      <Field
+                        {...inputProps("seating")}
+                        id={`seating-${seating}`}
+                        type="radio"
+                        value={seating}
+                        required
+                        className="form-check-input"
+                        onChange={(event) => changeAvailability("seating", event.target.value)}
+                      />
+                      <span className="form-check-label text-capitalize">{seating}</span>
+                    </label>
                   ))}
-              </Field>
-              <ErrorMessage
-                name="time"
-                component="div"
-                className="text-danger small"
-              />
-            </div>
+                </div>
+                <ValidationError name="seating" />
+              </fieldset>
 
-            <div className="col-12">
-              <label className="form-label">Guests *</label>
-              <Field
-                type="number"
-                name="guests"
-                className="form-control"
-                min="1"
-                max="10"
-              />
-              <ErrorMessage
-                name="guests"
-                component="div"
-                className="text-danger small"
-              />
-            </div>
+              <div className="col-12">
+                <label htmlFor="time" className="form-label">Time *</label>
+                <Field
+                  {...inputProps("time")}
+                  as="select"
+                  className={controlClass("time", "form-select")}
+                  disabled={!times.length}
+                  required
+                  aria-describedby={
+                    touched.time && errors.time ? "time-help time-error" : "time-help"
+                  }
+                >
+                  <option value="">Select time</option>
+                  {times.map((time) => <option key={time} value={time}>{time}</option>)}
+                </Field>
+                <div id="time-help" className="form-text" aria-live="polite">
+                  {!values.date || !values.seating
+                    ? "Select a date and seating to see available times."
+                    : times.length
+                      ? "Choose an available time."
+                      : "No times are available. Choose another date or seating option."}
+                </div>
+                <ValidationError name="time" />
+              </div>
 
-            <div className="col-12">
-              <label className="form-label">Occasion</label>
-              <Field as="select" name="occasion" className="form-select">
-                <option value="">Select</option>
-                <option value="Birthday">Birthday</option>
-                <option value="Anniversary">Anniversary</option>
-                <option value="Casual Dinner">Casual Dinner</option>
-              </Field>
-            </div>
+              <div className="col-12">
+                <label htmlFor="guests" className="form-label">Guests *</label>
+                <Field
+                  {...inputProps("guests")}
+                  type="number"
+                  className={controlClass("guests")}
+                  min={1}
+                  max={10}
+                  step={1}
+                  required
+                />
+                <ValidationError name="guests" />
+              </div>
 
-            <div className="col-12">
-              <label className="form-label">Name *</label>
-              <Field name="name" className="form-control" />
-              <ErrorMessage
-                name="name"
-                component="div"
-                className="text-danger small"
-              />
-            </div>
+              <div className="col-12">
+                <label htmlFor="occasion" className="form-label">Occasion</label>
+                <Field {...inputProps("occasion")} as="select" className="form-select">
+                  <option value="">Select (optional)</option>
+                  {occasions.map((occasion) => <option key={occasion}>{occasion}</option>)}
+                </Field>
+                <ValidationError name="occasion" />
+              </div>
 
-            <div className="col-12">
-              <label className="form-label">Email *</label>
-              <Field name="email" className="form-control" />
-              <ErrorMessage
-                name="email"
-                component="div"
-                className="text-danger small"
-              />
-            </div>
+              <div className="col-12">
+                <label htmlFor="name" className="form-label">Name *</label>
+                <Field {...inputProps("name")} autoComplete="name" className={controlClass("name")} required />
+                <ValidationError name="name" />
+              </div>
 
-            <div className="col-12 mt-2">
-              <button type="submit" className="btn btn-warning fw-bold w-100">
-                Confirm Reservation
-              </button>
-            </div>
+              <div className="col-12">
+                <label htmlFor="email" className="form-label">Email *</label>
+                <Field
+                  {...inputProps("email")}
+                  type="email"
+                  autoComplete="email"
+                  className={controlClass("email")}
+                  required
+                />
+                <ValidationError name="email" />
+              </div>
 
-            <p className="small mt-2">
-              You will receive a confirmation email shortly.
-            </p>
-          </Form>
-        )}
+              <div className="col-12 mt-2">
+                <button type="submit" disabled={isSubmitting} className="btn btn-warning fw-bold w-100">
+                  Confirm Reservation
+                </button>
+              </div>
+
+              <p className="small mt-2 mb-0 text-secondary">
+                Demo reservation only. No booking request or email is sent.
+              </p>
+            </Form>
+          );
+        }}
       </Formik>
     </section>
   );
