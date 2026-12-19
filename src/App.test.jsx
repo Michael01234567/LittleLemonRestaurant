@@ -1,12 +1,11 @@
-import React, { act } from "react";
-import { createRoot } from "react-dom/client";
-import { Simulate } from "react-dom/test-utils";
+import React from "react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import App from "./App";
 import { getRestaurantClock } from "./utils/reservations";
 
 let container;
-let root;
 
 function tomorrow() {
   const date = getRestaurantClock().date;
@@ -16,28 +15,23 @@ function tomorrow() {
 }
 
 beforeEach(() => {
-  global.IS_REACT_ACT_ENVIRONMENT = true;
-  window.scrollTo = jest.fn();
-  Element.prototype.scrollIntoView = jest.fn();
-  container = document.createElement("div");
-  document.body.appendChild(container);
-  root = createRoot(container);
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  window.scrollTo = vi.fn();
+  Element.prototype.scrollIntoView = vi.fn();
 });
 
-afterEach(async () => {
-  await act(async () => root.unmount());
-  container.remove();
-  delete global.IS_REACT_ACT_ENVIRONMENT;
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
 });
 
 async function renderApp(path = "/") {
-  await act(async () => {
-    root.render(
-      <MemoryRouter initialEntries={[path]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <App />
-      </MemoryRouter>
-    );
-  });
+  const view = render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>
+  );
+  container = view.container;
 }
 
 const find = (selector) => container.querySelector(selector);
@@ -45,19 +39,18 @@ const heading = () => find("main h1").textContent;
 const options = () => Array.from(find("#time").options).map(({ value }) => value);
 
 async function click(element) {
-  await act(async () => { element.click(); });
+  await act(async () => { fireEvent.click(element); });
 }
 
 async function change(selector, value) {
   const element = find(selector);
   await act(async () => {
-    element.value = value;
-    Simulate.change(element);
+    fireEvent.change(element, { target: { value } });
   });
 }
 
 async function submit() {
-  await act(async () => { Simulate.submit(find("form")); });
+  await act(async () => { fireEvent.submit(find("form")); });
 }
 
 describe("Little Lemon user journeys", () => {

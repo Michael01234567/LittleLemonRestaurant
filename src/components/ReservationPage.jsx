@@ -21,7 +21,11 @@ function ValidationError({ name }) {
   return (
     <ErrorMessage name={name}>
       {(message) => (
-        <div id={`${name}-error`} className="invalid-feedback d-block" role="alert">
+        <div
+          id={`${name}-error`}
+          className="invalid-feedback d-block"
+          role="alert"
+        >
           {message}
         </div>
       )}
@@ -35,7 +39,9 @@ export default function ReservationPage() {
   return (
     <section className="py-5 container reservation-section">
       <h1 className="section-title mb-4">Reserve a Table</h1>
-      <p className="text-secondary">All reservation times are local to Chicago.</p>
+      <p className="text-secondary">
+        All reservation times are local to Chicago.
+      </p>
 
       <Formik
         initialValues={initialValues}
@@ -58,14 +64,17 @@ export default function ReservationPage() {
             name,
             "aria-required": name !== "occasion",
             "aria-invalid": Boolean(touched[name] && errors[name]),
-            "aria-describedby": touched[name] && errors[name] ? `${name}-error` : undefined,
+            "aria-describedby":
+              touched[name] && errors[name] ? `${name}-error` : undefined,
           });
           const controlClass = (name, base = "form-control") =>
             `${base}${touched[name] && errors[name] ? " is-invalid" : ""}`;
 
           const changeAvailability = (name, value) => {
             const next = { ...values, [name]: value };
-            if (!getAvailableTimes(next.date, next.seating).includes(next.time)) {
+            if (
+              !getAvailableTimes(next.date, next.seating).includes(next.time)
+            ) {
               next.time = "";
             }
             setValues(next);
@@ -74,14 +83,18 @@ export default function ReservationPage() {
           return (
             <Form className="row g-3" noValidate>
               <div className="col-12">
-                <label htmlFor="date" className="form-label">Date *</label>
+                <label htmlFor="date" className="form-label">
+                  Date *
+                </label>
                 <Field
                   {...inputProps("date")}
                   type="date"
                   min={getRestaurantClock().date}
                   required
                   className={controlClass("date")}
-                  onChange={(event) => changeAvailability("date", event.target.value)}
+                  onChange={(event) =>
+                    changeAvailability("date", event.target.value)
+                  }
                 />
                 <ValidationError name="date" />
               </div>
@@ -98,9 +111,13 @@ export default function ReservationPage() {
                         value={seating}
                         required
                         className="form-check-input"
-                        onChange={(event) => changeAvailability("seating", event.target.value)}
+                        onChange={(event) =>
+                          changeAvailability("seating", event.target.value)
+                        }
                       />
-                      <span className="form-check-label text-capitalize">{seating}</span>
+                      <span className="form-check-label text-capitalize">
+                        {seating}
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -108,7 +125,9 @@ export default function ReservationPage() {
               </fieldset>
 
               <div className="col-12">
-                <label htmlFor="time" className="form-label">Time *</label>
+                <label htmlFor="time" className="form-label">
+                  Time *
+                </label>
                 <Field
                   {...inputProps("time")}
                   as="select"
@@ -116,11 +135,17 @@ export default function ReservationPage() {
                   disabled={!times.length}
                   required
                   aria-describedby={
-                    touched.time && errors.time ? "time-help time-error" : "time-help"
+                    touched.time && errors.time
+                      ? "time-help time-error"
+                      : "time-help"
                   }
                 >
                   <option value="">Select time</option>
-                  {times.map((time) => <option key={time} value={time}>{time}</option>)}
+                  {times.map((time) => (
+                    <option key={time} value={time}>
+                      {time}
+                    </option>
+                  ))}
                 </Field>
                 <div id="time-help" className="form-text" aria-live="polite">
                   {!values.date || !values.seating
@@ -133,7 +158,9 @@ export default function ReservationPage() {
               </div>
 
               <div className="col-12">
-                <label htmlFor="guests" className="form-label">Guests *</label>
+                <label htmlFor="guests" className="form-label">
+                  Guests *
+                </label>
                 <Field
                   {...inputProps("guests")}
                   type="number"
@@ -147,22 +174,39 @@ export default function ReservationPage() {
               </div>
 
               <div className="col-12">
-                <label htmlFor="occasion" className="form-label">Occasion</label>
-                <Field {...inputProps("occasion")} as="select" className="form-select">
+                <label htmlFor="occasion" className="form-label">
+                  Occasion
+                </label>
+                <Field
+                  {...inputProps("occasion")}
+                  as="select"
+                  className="form-select"
+                >
                   <option value="">Select (optional)</option>
-                  {occasions.map((occasion) => <option key={occasion}>{occasion}</option>)}
+                  {occasions.map((occasion) => (
+                    <option key={occasion}>{occasion}</option>
+                  ))}
                 </Field>
                 <ValidationError name="occasion" />
               </div>
 
               <div className="col-12">
-                <label htmlFor="name" className="form-label">Name *</label>
-                <Field {...inputProps("name")} autoComplete="name" className={controlClass("name")} required />
+                <label htmlFor="name" className="form-label">
+                  Name *
+                </label>
+                <Field
+                  {...inputProps("name")}
+                  autoComplete="name"
+                  className={controlClass("name")}
+                  required
+                />
                 <ValidationError name="name" />
               </div>
 
               <div className="col-12">
-                <label htmlFor="email" className="form-label">Email *</label>
+                <label htmlFor="email" className="form-label">
+                  Email *
+                </label>
                 <Field
                   {...inputProps("email")}
                   type="email"
@@ -174,14 +218,14 @@ export default function ReservationPage() {
               </div>
 
               <div className="col-12 mt-2">
-                <button type="submit" disabled={isSubmitting} className="btn btn-warning fw-bold w-100">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="btn btn-warning fw-bold w-100"
+                >
                   Confirm Reservation
                 </button>
               </div>
-
-              <p className="small mt-2 mb-0 text-secondary">
-                Demo reservation only. No booking request or email is sent.
-              </p>
             </Form>
           );
         }}

@@ -21,21 +21,37 @@ export default function ConfirmationPage() {
 
   return (
     <section className="container py-5 confirmation-section">
-      <h1 className="section-title mb-4">Reservation Confirmed (Demo)</h1>
+      <h1 className="section-title mb-4">Reservation Confirmed</h1>
       <p className="alert alert-info" role="status">
-        Your reservation details have been recorded for this demonstration.
-        No actual table has been booked and no email has been sent.
+        Your reservation details have been recorded. Thank you.
       </p>
       <div className="confirmation-card p-4 mb-3">
-        <p><strong>Name:</strong> {name}</p>
-        <p><strong>Email:</strong> {email}</p>
-        <p><strong>Date:</strong> {date}</p>
-        <p><strong>Time:</strong> {time} (Chicago time)</p>
-        <p><strong>Guests:</strong> {guests}</p>
-        <p><strong>Occasion:</strong> {occasion || "—"}</p>
-        <p className="mb-0"><strong>Seating:</strong> <span className="text-capitalize">{seating}</span></p>
+        <p>
+          <strong>Name:</strong> {name}
+        </p>
+        <p>
+          <strong>Email:</strong> {email}
+        </p>
+        <p>
+          <strong>Date:</strong> {date}
+        </p>
+        <p>
+          <strong>Time:</strong> {time} (Chicago time)
+        </p>
+        <p>
+          <strong>Guests:</strong> {guests}
+        </p>
+        <p>
+          <strong>Occasion:</strong> {occasion || "—"}
+        </p>
+        <p className="mb-0">
+          <strong>Seating:</strong>{" "}
+          <span className="text-capitalize">{seating}</span>
+        </p>
       </div>
-      <Link to="/" className="btn btn-success mt-3">Back Home</Link>
+      <Link to="/" className="btn btn-success mt-3">
+        Back Home
+      </Link>
     </section>
   );
 }
